@@ -1,16 +1,11 @@
 use clap::Parser;
-use std::path::{Path, PathBuf};
-use walkdir::WalkDir;
+use std::path::PathBuf;
 
-use crate::{
-    files::move_sorted_files,
-    utils::{Ratio, aspect_ratio},
-};
+use crate::files::{get_dirs, move_sorted_files};
 
 mod files;
 mod utils;
 
-pub type FileList = Vec<(PathBuf, Ratio)>;
 pub type Error = Box<dyn std::error::Error>;
 
 #[derive(Parser)]
@@ -18,26 +13,6 @@ pub type Error = Box<dyn std::error::Error>;
 struct Args {
     /// Target directory to sort images in
     dir: PathBuf,
-}
-
-fn get_dirs(path: &Path) -> Result<FileList, Error> {
-    let mut entries: Vec<(PathBuf, Ratio)> = WalkDir::new(path)
-        .min_depth(1) // Skip parent dir
-        .max_depth(1) // No subdirs
-        .into_iter()
-        .filter_map(|res| match res {
-            Ok(e) if e.file_type().is_file() => Some(Ok(e)),
-            Ok(_) => None,
-            Err(err) => Some(Err(err)),
-        })
-        .map(|res| {
-            let e = res?;
-            let pathbuf = e.path().to_path_buf();
-            Ok((pathbuf, aspect_ratio(e.path())?))
-        })
-        .collect::<Result<Vec<_>, Error>>()?;
-    entries.sort_by_key(|a| a.1);
-    Ok(entries)
 }
 
 fn main() -> Result<(), Error> {
