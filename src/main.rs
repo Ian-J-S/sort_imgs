@@ -1,10 +1,12 @@
 use clap::Parser;
-use image::image_dimensions;
-use num_rational::Ratio;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
-type Error = Box<dyn std::error::Error>;
+use crate::utils::{Ratio, aspect_ratio};
+
+mod utils;
+
+pub type Error = Box<dyn std::error::Error>;
 
 #[derive(Parser)]
 #[command(about, long_about = None)]
@@ -13,14 +15,8 @@ struct Args {
     dir: PathBuf,
 }
 
-fn aspect_ratio(path: &Path) -> Result<Ratio<u32>, Error> {
-    let p = PathBuf::from(path);
-    let (h, w) = image_dimensions(p)?;
-    Ok(Ratio::new(w, h))
-}
-
-fn get_dirs(path: &Path) -> Result<Vec<(PathBuf, Ratio<u32>)>, Error> {
-    let mut entries: Vec<(PathBuf, Ratio<u32>)> = WalkDir::new(path)
+fn get_dirs(path: &Path) -> Result<Vec<(PathBuf, Ratio)>, Error> {
+    let mut entries: Vec<(PathBuf, Ratio)> = WalkDir::new(path)
         .min_depth(1) // Skip parent dir
         .max_depth(1) // No subdirs
         .into_iter()
