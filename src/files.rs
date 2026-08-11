@@ -5,6 +5,7 @@ use crate::{
     utils::{Ratio, aspect_ratio},
 };
 use std::{
+    collections::HashSet,
     fs,
     path::{Path, PathBuf},
 };
@@ -45,4 +46,12 @@ pub fn move_sorted_files(list: &FileList) -> Result<(), Error> {
     }
 
     Ok(())
+}
+
+pub fn unique_vals(list: &FileList) -> Vec<Ratio> {
+    list.iter()
+        .map(|t| t.1)
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect()
 }

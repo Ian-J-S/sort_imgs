@@ -1,7 +1,10 @@
 use clap::Parser;
 use std::path::PathBuf;
 
-use crate::files::{get_dirs, move_sorted_files};
+use crate::{
+    files::{get_dirs, move_sorted_files, unique_vals},
+    utils::user_confirmation,
+};
 
 mod files;
 mod utils;
@@ -26,10 +29,22 @@ fn main() -> Result<(), Error> {
     println!("Sorting...");
     let list = get_dirs(&args.dir)?;
 
-    println!("Moving...");
-    move_sorted_files(&list)?;
+    let uv = unique_vals(&list);
 
-    println!("\x1b[32mDone!\x1b[0m");
+    if uv.is_empty() {
+        return Err("No suitable images found in directory".into());
+    }
+
+    println!("Will create these subdirectories:");
+    uv.iter().for_each(|v| println!("\x1b[34m  {v}/\x1b[0m"));
+
+    if user_confirmation()? {
+        println!("Moving...");
+        move_sorted_files(&list)?;
+        println!("\x1b[32mDone!\x1b[0m");
+    } else {
+        println!("\x1b[31mCancelled\x1b[0m");
+    }
 
     Ok(())
 }

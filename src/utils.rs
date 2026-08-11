@@ -1,13 +1,14 @@
-//! Utility functions for working with and reducing ratios.
+//! Utility functions for working with and reducing ratios, and other miscellany.
 
 use crate::Error;
 use image::image_dimensions;
 use std::{
     fmt::{self, Display},
+    io,
     path::{Path, PathBuf},
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, PartialOrd, Eq, Ord)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, PartialOrd, Eq, Ord)]
 pub struct Ratio(u32, u32);
 
 impl Display for Ratio {
@@ -64,4 +65,18 @@ pub fn aspect_ratio(path: &Path) -> Result<Ratio, Error> {
     let p = PathBuf::from(path);
     let (h, w) = image_dimensions(p)?;
     Ratio::new(w, h)
+}
+
+pub fn user_confirmation() -> Result<bool, Error> {
+    println!("Proceed? Y/N");
+    loop {
+        let mut input = String::new();
+        io::stdin().read_line(&mut input)?;
+
+        match input.trim().to_lowercase().as_str() {
+            "y" | "yes" => return Ok(true),
+            "n" | "no" => return Ok(false),
+            _ => println!("Please enter Y/N"),
+        }
+    }
 }
