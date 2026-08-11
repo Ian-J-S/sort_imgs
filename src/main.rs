@@ -2,10 +2,15 @@ use clap::Parser;
 use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
-use crate::utils::{Ratio, aspect_ratio};
+use crate::{
+    files::move_sorted_files,
+    utils::{Ratio, aspect_ratio},
+};
 
+mod files;
 mod utils;
 
+pub type FileList = Vec<(PathBuf, Ratio)>;
 pub type Error = Box<dyn std::error::Error>;
 
 #[derive(Parser)]
@@ -15,7 +20,7 @@ struct Args {
     dir: PathBuf,
 }
 
-fn get_dirs(path: &Path) -> Result<Vec<(PathBuf, Ratio)>, Error> {
+fn get_dirs(path: &Path) -> Result<FileList, Error> {
     let mut entries: Vec<(PathBuf, Ratio)> = WalkDir::new(path)
         .min_depth(1) // Skip parent dir
         .max_depth(1) // No subdirs
@@ -43,11 +48,13 @@ fn main() -> Result<(), Error> {
         return Err("Invalid path".into());
     }
 
+    println!("Sorting...");
     let list = get_dirs(&args.dir)?;
 
-    for item in list {
-        println!("{:?}", item);
-    }
+    println!("Moving...");
+    move_sorted_files(&list)?;
+
+    println!("\x1b[32mDone!\x1b[0m");
 
     Ok(())
 }
