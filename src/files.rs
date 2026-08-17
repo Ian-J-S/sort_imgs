@@ -25,8 +25,11 @@ pub fn get_dirs(path: &Path) -> Result<FileList, Error> {
         })
         .map(|res| {
             let e = res?;
-            let pathbuf = e.path().to_path_buf();
-            Ok((pathbuf, aspect_ratio(e.path())?))
+            let path = e.path();
+
+            let ratio = aspect_ratio(path).map_err(|err| format!("{}: {}", path.display(), err))?;
+
+            Ok((path.to_path_buf(), ratio))
         })
         .collect::<Result<Vec<_>, Error>>()?;
     entries.sort_by_key(|a| a.1);
